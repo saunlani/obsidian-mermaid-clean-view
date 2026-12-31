@@ -6,3 +6,7 @@ data.json
 .env.*
 *.bak
 *.backup
+
+# Generated production artifact
+/main.js
+/node_modules/
