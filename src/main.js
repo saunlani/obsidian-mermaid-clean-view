@@ -1,10 +1,10 @@
-const {
+import {
   Plugin,
   PluginSettingTab,
   Setting,
   Modal,
   setIcon
-} = require("obsidian");
+} from "obsidian";
 
 const DEFAULTS = {
   toolbar: "hover",
@@ -211,10 +211,9 @@ class DiagramViewer {
         this.plugin.settings.toolbar === "always"
     );
 
-    this.host.style.setProperty(
-      "--mcv-hide-delay",
-      `${this.plugin.settings.hideDelay}ms`
-    );
+    this.host.setCssProps({
+      "--mcv-hide-delay": `${this.plugin.settings.hideDelay}ms`
+    });
 
     this.fitSize();
   }
@@ -416,14 +415,14 @@ class DiagramModal extends Modal {
     viewer.fullscreen = true;
     viewer.applySettings();
 
-    this.frame = requestAnimationFrame(() => {
+    this.frame = window.requestAnimationFrame(() => {
       viewer.fitSize();
     });
   }
 
   onClose() {
     if (this.frame != null) {
-      cancelAnimationFrame(this.frame);
+      window.cancelAnimationFrame(this.frame);
     }
 
     if (this.host && this.viewer) {
@@ -499,15 +498,15 @@ class MermaidSettings extends PluginSettingTab {
       .setName("Scroll zoom modifier")
       .setDesc("Prevent accidental zooming while reading.")
       .addDropdown(dropdown => dropdown
-        .addOption("primary", "Cmd / Ctrl")
-        .addOption("alt", "Alt / Option")
+        .addOption("primary", "Cmd / ctrl")
+        .addOption("alt", "Alt / option")
         .addOption("none", "None")
         .setValue(this.plugin.settings.modifier)
         .onChange(value => save("modifier", value)));
   }
 }
 
-module.exports = class MermaidCleanView extends Plugin {
+export default class MermaidCleanView extends Plugin {
   async onload() {
     this.settings = {
       ...DEFAULTS,
@@ -525,7 +524,7 @@ module.exports = class MermaidCleanView extends Plugin {
     const schedule = () => {
       if (this.frame !== null) return;
 
-      this.frame = requestAnimationFrame(() => {
+      this.frame = window.requestAnimationFrame(() => {
         this.frame = null;
         this.scan();
       });
@@ -586,7 +585,7 @@ module.exports = class MermaidCleanView extends Plugin {
     this.observer?.disconnect();
 
     if (this.frame !== null) {
-      cancelAnimationFrame(this.frame);
+      window.cancelAnimationFrame(this.frame);
     }
 
     for (const modal of this.modals) {
