@@ -1,0 +1,210 @@
+/* Mermaid Clean View */
+
+.mcv-enhanced {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.mcv-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 100%;
+  min-height: 32px;
+  padding: 2px 4px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition:
+    opacity 150ms ease
+    var(--mcv-hide-delay, 300ms);
+}
+
+.mcv-enhanced:hover > .mcv-toolbar,
+.mcv-enhanced:focus-within > .mcv-toolbar,
+.mcv-always > .mcv-toolbar {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0ms;
+}
+
+.mcv-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  background: transparent;
+  box-shadow: none;
+}
+
+.mcv-toolbar button:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.mcv-zoom-label {
+  min-width: 42px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.mcv-svg {
+  display: block;
+  flex-shrink: 0;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.mcv-svg.mcv-zoomed {
+  cursor: grab;
+}
+
+.mcv-svg.mcv-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.modal.mcv-modal {
+  width: 96vw;
+  max-width: 96vw;
+  height: 92vh;
+  max-height: 92vh;
+}
+
+.mcv-modal .modal-content {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mcv-fullscreen {
+  height: 100%;
+  justify-content: flex-start;
+}
+
+.mcv-fullscreen > .mcv-svg {
+  margin-block: auto;
+}
+
+@media (hover: none) {
+  .mcv-toolbar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mcv-toolbar {
+    transition: none;
+  }
+}
+
+/* MCV duplicate toolbar compatibility */
+.mermaid.mcv-enhanced > .pele.pele-zoom {
+  display: none !important;
+}
+
+
+/* MCV fullscreen rendering fix */
+
+.mcv-modal-shell.markdown-preview-view {
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
+  padding: 0 !important;
+  overflow: hidden;
+  background: transparent;
+}
+
+.mcv-modal-shell > .mermaid.mcv-fullscreen {
+  width: 100% !important;
+  height: 100%;
+  max-width: none !important;
+  justify-content: flex-start;
+}
+
+.mcv-fullscreen > .mcv-svg {
+  margin-block: auto;
+}
+
+.mcv-fullscreen > .mcv-toolbar {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mcv-placeholder {
+  width: 100%;
+  pointer-events: none;
+}
+
+.mermaid.mcv-enhanced > .pele.pele-zoom {
+  display: none !important;
+}
+
+
+/* MCV adaptive modal layout */
+
+.modal.mcv-modal {
+  width: var(--mcv-modal-width, 90vw) !important;
+  height: var(--mcv-modal-height, 70vh) !important;
+  max-width: 90vw !important;
+  max-height: 85vh !important;
+  padding: 20px !important;
+  box-sizing: border-box;
+}
+
+.mcv-modal .modal-content {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1;
+  height: 100% !important;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mcv-modal .mcv-modal-shell {
+  display: flex !important;
+  flex: 1;
+  min-height: 0;
+  height: 100% !important;
+}
+
+.mcv-modal .mermaid.mcv-fullscreen {
+  display: grid !important;
+  grid-template-rows: 36px minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+  height: 100% !important;
+  padding: 0 !important;
+}
+
+.mcv-modal .mcv-toolbar {
+  grid-row: 1;
+  align-self: start;
+  padding-right: 28px;
+}
+
+.mcv-modal .mcv-svg {
+  grid-row: 2;
+  align-self: center;
+  justify-self: center;
+  margin: 0 !important;
+}
