@@ -20,6 +20,7 @@ class DiagramViewer {
     this.host = host;
     this.fullscreen = fullscreen;
     this.originalStyle = svg.getAttribute("style");
+    this.originalTabIndex = svg.getAttribute("tabindex");
     this.originalViewBox = svg.getAttribute("viewBox");
     this.controller = new AbortController();
     this.zoom = 1;
@@ -89,6 +90,10 @@ class DiagramViewer {
     }
 
     this.svg.classList.add("mcv-svg");
+
+    for (const property of ["width", "height", "max-width"]) {
+      this.svg.style.removeProperty(property);
+    }
     this.svg.setAttribute("tabindex", "0");
 
     this.listen(this.svg, "wheel", event => {
@@ -241,19 +246,11 @@ class DiagramViewer {
       }
     }
 
-    this.svg.style.setProperty(
-      "width", `${width}px`, "important"
-    );
-
-    this.svg.style.setProperty(
-      "height",
-      `${width * this.base.height / this.base.width}px`,
-      "important"
-    );
-
-    this.svg.style.setProperty(
-      "max-width", "100%", "important"
-    );
+    this.host.setCssProps({
+      "--mcv-svg-width": `${width}px`,
+      "--mcv-svg-height":
+        `${width * this.base.height / this.base.width}px`
+    });
   }
 
   zoomAt(factor, clientX, clientY) {
@@ -325,7 +322,13 @@ class DiagramViewer {
       "mcv-enhanced", "mcv-always"
     );
 
-    this.host.style.removeProperty("--mcv-hide-delay");
+    for (const property of [
+      "--mcv-hide-delay",
+      "--mcv-svg-width",
+      "--mcv-svg-height"
+    ]) {
+      this.host.style.removeProperty(property);
+    }
 
     this.svg.classList.remove(
       "mcv-svg", "mcv-zoomed", "mcv-dragging"
@@ -347,7 +350,11 @@ class DiagramViewer {
       );
     }
 
-    this.svg.removeAttribute("tabindex");
+    if (this.originalTabIndex === null) {
+      this.svg.removeAttribute("tabindex");
+    } else {
+      this.svg.setAttribute("tabindex", this.originalTabIndex);
+    }
   }
 }
 
@@ -377,8 +384,10 @@ class DiagramModal extends Modal {
 
     this.placeholder = document.createElement("div");
     this.placeholder.className = "mcv-placeholder";
-    this.placeholder.style.height =
-      `${this.host.getBoundingClientRect().height}px`;
+    this.placeholder.setCssProps({
+      "--mcv-placeholder-height":
+        `${this.host.getBoundingClientRect().height}px`
+    });
 
     this.originalParent.insertBefore(
       this.placeholder, this.host
@@ -404,13 +413,10 @@ class DiagramModal extends Modal {
       Math.max(280, (width - 64) / ratio + 112)
     );
 
-    this.modalEl.style.setProperty(
-      "--mcv-modal-width", `${width}px`
-    );
-
-    this.modalEl.style.setProperty(
-      "--mcv-modal-height", `${height}px`
-    );
+    this.modalEl.setCssProps({
+      "--mcv-modal-width": `${width}px`,
+      "--mcv-modal-height": `${height}px`
+    });
 
     viewer.fullscreen = true;
     viewer.applySettings();
