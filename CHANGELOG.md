@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.4
+
+- Remove unnecessary CSS overrides.
+- Improve theme compatibility.
+- Add reproducible production builds.
+- Adopt official Obsidian validation workflows.
+- Generate release artifact attestations.
+- Improve compatibility with competing zoom controls.
+- Consolidate diagram and modal styling.
+- Add declarative settings definitions.
+
 ## 1.1.2
 
 Initial public release.

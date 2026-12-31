@@ -1,7 +1,7 @@
 {
   "id": "mermaid-clean-view",
   "name": "Mermaid Clean View",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "minAppVersion": "1.4.0",
   "description": "Enhance Mermaid diagrams with responsive sizing, unobtrusive zoom and pan controls, and an adaptive expanded view.",
   "author": "Shaun Ittner",

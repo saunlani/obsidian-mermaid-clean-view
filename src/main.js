@@ -462,53 +462,103 @@ class MermaidSettings extends PluginSettingTab {
     this.plugin = plugin;
   }
 
+  async setControlValue(key, value) {
+    this.plugin.settings[key] = value;
+
+    await this.plugin.saveData(this.plugin.settings);
+
+    for (const viewer of this.plugin.viewers.values()) {
+      viewer.applySettings();
+    }
+  }
+
+  getSettingDefinitions() {
+    return [
+      {
+        name: "Toolbar visibility",
+        desc: "Show controls on hover or keep them visible.",
+        control: {
+          type: "dropdown",
+          key: "toolbar",
+          options: {
+            hover: "On hover",
+            always: "Always"
+          }
+        }
+      },
+      {
+        name: "Toolbar hide delay",
+        desc: "Delay before controls fade out.",
+        control: {
+          type: "slider",
+          key: "hideDelay",
+          min: 0,
+          max: 1000,
+          step: 100
+        }
+      },
+      {
+        name: "Enlarge small diagrams",
+        desc: "Allow diagrams to fill the entire note width.",
+        control: {
+          type: "toggle",
+          key: "upscale"
+        }
+      },
+      {
+        name: "Scroll zoom modifier",
+        desc: "Prevent accidental zooming while reading.",
+        control: {
+          type: "dropdown",
+          key: "modifier",
+          options: {
+            primary: "Cmd / ctrl",
+            alt: "Alt / option",
+            none: "None"
+          }
+        }
+      }
+    ];
+  }
+
+  // Compatibility with Obsidian versions before 1.13.
   display() {
     const { containerEl } = this;
     containerEl.empty();
 
-    const save = async (key, value) => {
-      this.plugin.settings[key] = value;
-      await this.plugin.saveData(this.plugin.settings);
+    for (const definition of this.getSettingDefinitions()) {
+      const { name, desc, control } = definition;
+      const row = new Setting(containerEl)
+        .setName(name)
+        .setDesc(desc);
 
-      for (const viewer of this.plugin.viewers.values()) {
-        viewer.applySettings();
+      const value = this.plugin.settings[control.key];
+      const save = next =>
+        this.setControlValue(control.key, next);
+
+      switch (control.type) {
+        case "dropdown":
+          row.addDropdown(dropdown => dropdown
+            .addOptions(control.options)
+            .setValue(value)
+            .onChange(save));
+          break;
+
+        case "slider":
+          row.addSlider(slider => slider
+            .setLimits(control.min, control.max, control.step)
+            .setValue(value)
+            .setDynamicTooltip()
+            .onChange(save));
+          break;
+
+        case "toggle":
+          row.addToggle(toggle => toggle
+            .setValue(value)
+            .onChange(save));
+          break;
       }
-    };
-
-    new Setting(containerEl)
-      .setName("Toolbar visibility")
-      .setDesc("Show controls on hover or keep them visible.")
-      .addDropdown(dropdown => dropdown
-        .addOption("hover", "On hover")
-        .addOption("always", "Always")
-        .setValue(this.plugin.settings.toolbar)
-        .onChange(value => save("toolbar", value)));
-
-    new Setting(containerEl)
-      .setName("Toolbar hide delay")
-      .setDesc("Delay before controls fade out.")
-      .addSlider(slider => slider
-        .setLimits(0, 1000, 100)
-        .setValue(this.plugin.settings.hideDelay)
-        .setDynamicTooltip()
-        .onChange(value => save("hideDelay", value)));
-
-    new Setting(containerEl)
-      .setName("Enlarge small diagrams")
-      .setDesc("Allow diagrams to fill the entire note width.")
-      .addToggle(toggle => toggle
-        .setValue(this.plugin.settings.upscale)
-        .onChange(value => save("upscale", value)));
-
-    new Setting(containerEl)
-      .setName("Scroll zoom modifier")
-      .setDesc("Prevent accidental zooming while reading.")
-      .addDropdown(dropdown => dropdown
-        .addOption("primary", "Cmd / ctrl")
-        .addOption("alt", "Alt / option")
-        .addOption("none", "None")
-        .setValue(this.plugin.settings.modifier)
-        .onChange(value => save("modifier", value)));
+    }
   }
 }
 
